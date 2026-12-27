@@ -170,8 +170,8 @@ async function startServer() {
   });
 }
 
-if (require.main === module) {
+//if (require.main === module) {
   startServer();
-}
+//}
 
 module.exports = { app, startServer };
