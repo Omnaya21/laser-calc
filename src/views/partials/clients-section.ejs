@@ -1,0 +1,29 @@
+<section id="view-clients" class="hidden">
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb">// CRM / CLIENTS</div>
+      <h1 class="page-title" data-i18n="clients.title">Clients</h1>
+      <p class="page-subtitle">Store customer contacts, tax IDs, and view lifetime quote history.</p>
+    </div>
+    <button id="btn-new-client" type="button" class="btn btn-primary">+ New Client</button>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input id="clients-search" class="input" type="search" placeholder="Search clients by name, email, phone..." />
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div id="clients-empty" class="empty-state hidden"><p>No clients added yet.</p></div>
+    <div id="clients-table-wrap" class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Tax ID</th><th>Quotes</th><th>Lifetime Value</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="clients-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

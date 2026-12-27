@@ -1,0 +1,27 @@
+<%- include('../partials/head', { title }) %>
+<body>
+  <%- include('../partials/toasts') %>
+  <%- include('../partials/mobile-topbar') %>
+
+  <div class="app-shell">
+    <%- include('../partials/sidebar', { user }) %>
+
+    <main class="main-content">
+      <%- include('../partials/dashboard-section') %>
+      <%- include('../partials/calculator-section', { settings }) %>
+      <%- include('../partials/history-section') %>
+      <%- include('../partials/clients-section') %>
+      <%- include('../partials/materials-section') %>
+      <%- include('../partials/machines-section') %>
+      <%- include('../partials/settings-section') %>
+    </main>
+  </div>
+
+  <%- include('../partials/modals') %>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/calculator-engine.js"></script>
+  <script src="/js/cad-analyzer.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

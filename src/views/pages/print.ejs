@@ -1,0 +1,101 @@
+<%- include('../partials/head', { title }) %>
+<body class="print-page">
+  <div class="print-toolbar">
+    <a href="/#history" class="btn btn-outline btn-sm">← Back</a>
+    <div style="display:flex; gap:8px;">
+      <a href="/api/quotes/<%= quote.id %>/pdf" class="btn btn-outline btn-sm">Download PDF</a>
+      <button id="btn-print-trigger" type="button" class="btn btn-primary btn-sm">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <% const sym = quote.currency_symbol || '$'; %>
+  <article class="print-sheet">
+    <header class="print-header">
+      <div class="print-brand">
+        <% if (business && business.logo_data_url) { %>
+          <img src="<%= business.logo_data_url %>" alt="<%= business.business_name %> logo" class="print-logo" />
+        <% } %>
+        <div>
+          <div style="font-size:20px; font-weight:700;"><%= (business && business.business_name) || 'My Laser Workshop' %></div>
+          <div class="mono" style="font-size:11px; color:var(--text-muted);">LASER CUTTING &amp; ENGRAVING</div>
+        </div>
+      </div>
+      <div class="print-meta">
+        <strong>QUOTE</strong>
+        <div>FOLIO #<%= folio %> · v<%= quote.revision_number || 1 %></div>
+        <div><%= formattedDate %></div>
+      </div>
+    </header>
+
+    <section class="print-project-grid">
+      <div><div class="print-label">Project</div><div class="print-value-lg"><%= quote.project_name %></div></div>
+      <div><div class="print-label">Client</div><div class="print-value-lg"><%= quote.client_name || '—' %></div></div>
+    </section>
+
+    <section class="print-specs-box">
+      <div class="print-label">Technical Specifications</div>
+      <div class="print-specs-grid">
+        <div><div class="print-label">Material</div><div class="print-spec-val"><%= quote.material_name %></div></div>
+        <div><div class="print-label">Machine</div><div class="print-spec-val"><%= quote.machine_name || 'Default Laser' %></div></div>
+        <div><div class="print-label">Piece Size</div><div class="print-spec-val"><%= quote.piece_width_mm %> × <%= quote.piece_height_mm %> mm</div></div>
+        <div><div class="print-label">Quantity</div><div class="print-spec-val"><%= quote.quantity %> (<%= quote.sheets_needed || 1 %> sheet(s))</div></div>
+        <div><div class="print-label">Cut Time</div><div class="print-spec-val"><%= Number(quote.cut_minutes).toFixed(1) %> min</div></div>
+        <div><div class="print-label">Engrave Time</div><div class="print-spec-val"><%= Number(quote.engrave_minutes).toFixed(1) %> min</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="print-label" style="margin-bottom:8px;">Cost Breakdown</div>
+      <table>
+        <thead><tr><th>Item</th><th style="text-align:right;">Amount</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Material (<%= quote.billing_mode === 'full_sheet' ? `${quote.sheets_needed} full sheet(s)` : `${Number(quote.utilization_percent).toFixed(1)}% area + ${Math.round(quote.material_waste_factor * 100)}% waste` %>)</td>
+            <td class="mono" style="text-align:right;"><%= formatMoney(quote.material_cost, sym) %></td>
+          </tr>
+          <tr><td>Cutting (<%= Number(quote.cut_minutes).toFixed(1) %> min @ <%= formatMoney(quote.cut_hourly_rate, sym) %>/h)</td><td class="mono" style="text-align:right;"><%= formatMoney(quote.cut_cost, sym) %></td></tr>
+          <tr><td>Engraving (<%= Number(quote.engrave_minutes).toFixed(1) %> min @ <%= formatMoney(quote.engrave_hourly_rate, sym) %>/h)</td><td class="mono" style="text-align:right;"><%= formatMoney(quote.engrave_cost, sym) %></td></tr>
+          <tr><td>Electricity (<%= Number(quote.total_minutes).toFixed(1) %> min @ <%= formatMoney(quote.electricity_hourly_rate, sym) %>/h)</td><td class="mono" style="text-align:right;"><%= formatMoney(quote.electricity_cost, sym) %></td></tr>
+          <tr><td>Labor (<%= Number(quote.total_minutes).toFixed(1) %> min @ <%= formatMoney(quote.labor_hourly_rate, sym) %>/h)</td><td class="mono" style="text-align:right;"><%= formatMoney(quote.labor_cost, sym) %></td></tr>
+          <% if (Number(quote.depreciation_cost) > 0) { %>
+            <tr><td>Tube / Machine Depreciation</td><td class="mono" style="text-align:right;"><%= formatMoney(quote.depreciation_cost, sym) %></td></tr>
+          <% } %>
+          <% if (Number(quote.setup_cost) > 0) { %>
+            <tr><td>Setup Fee</td><td class="mono" style="text-align:right;"><%= formatMoney(quote.setup_cost, sym) %></td></tr>
+          <% } %>
+          <% (quote.additional_items || []).forEach((item) => { %>
+            <tr><td><%= item.concept || 'Additional cost' %></td><td class="mono" style="text-align:right;"><%= formatMoney(item.amount, sym) %></td></tr>
+          <% }); %>
+          <tr><td><strong>Subtotal</strong></td><td class="mono" style="text-align:right;"><strong><%= formatMoney(quote.subtotal, sym) %></strong></td></tr>
+          <tr><td style="color:var(--accent);">Profit (<%= Number(quote.margin_percent).toFixed(0) %>%)</td><td class="mono" style="text-align:right; color:var(--accent);"><%= formatMoney(quote.profit, sym) %></td></tr>
+          <% if (Number(quote.minimum_adjustment) > 0) { %>
+            <tr><td>Minimum Job Charge Adjustment</td><td class="mono" style="text-align:right;"><%= formatMoney(quote.minimum_adjustment, sym) %></td></tr>
+          <% } %>
+          <% if (quote.tax_enabled && Number(quote.tax_amount) > 0) { %>
+            <tr><td>Tax / IVA (<%= Number(quote.tax_rate_percent).toFixed(2) %>%)</td><td class="mono" style="text-align:right;"><%= formatMoney(quote.tax_amount, sym) %></td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="print-total-banner">
+      <div>
+        <div class="print-label" style="color:#a1a1aa;">Total <%= quote.currency_code %></div>
+        <div class="amount"><%= formatMoney(quote.total, sym) %></div>
+      </div>
+      <div style="text-align:right;">
+        <div class="print-label" style="color:#a1a1aa;">Per Unit (×<%= quote.quantity %>)</div>
+        <div class="mono" style="font-size:20px; font-weight:600;"><%= formatMoney(quote.unit_price, sym) %></div>
+      </div>
+    </div>
+
+    <% if (quote.notes) { %>
+      <section class="print-notes"><div class="print-label" style="margin-bottom:6px;">Notes</div><%= quote.notes %></section>
+    <% } %>
+
+    <footer class="print-footer"><%= (business && business.business_name) || 'My Laser Workshop' %> · Quote valid for 15 days</footer>
+  </article>
+
+  <script src="/js/print-actions.js"></script>
+</body>
+</html>

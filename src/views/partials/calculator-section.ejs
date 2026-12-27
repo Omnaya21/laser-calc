@@ -1,0 +1,250 @@
+<section id="view-calculator">
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb" data-i18n="calc.breadcrumb">// QUOTER / CALCULATOR</div>
+      <h1 class="page-title" data-i18n="calc.title">Calculate your quote</h1>
+      <p class="page-subtitle" data-i18n="calc.subtitle">Enter dimensions, CAD files, machine times, and materials. Totals update live with rates, nesting, setup fees, tax, and margin.</p>
+    </div>
+    <div class="rate-chip">
+      <span class="rate-chip-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+      </span>
+      <div>
+        <div class="rate-chip-label" data-i18n="calc.machineRate">Machine Rate</div>
+        <div id="chip-cut-rate" class="rate-chip-value"><%= settings ? `${settings.currency_symbol}${Number(settings.cut_hourly_rate).toFixed(2)}/h` : '$25.00/h' %></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="revision-banner" class="revision-banner hidden">
+    <span id="revision-banner-text">Editing new revision</span>
+    <button id="btn-cancel-revision" type="button" class="btn btn-outline btn-sm">Cancel Revision</button>
+  </div>
+
+  <div class="calc-layout">
+    <div>
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="step-num">01</span>
+            <h2 class="section-title" data-i18n="calc.sec1">Project &amp; Client</h2>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="calc-project">Project Name</label>
+            <input id="calc-project" class="input" type="text" placeholder="Corporate keychains" />
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="calc-client-select">Saved Client (CRM)</label>
+              <select id="calc-client-select" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="calc-client">Client Name (display / custom)</label>
+              <input id="calc-client" class="input" type="text" placeholder="Acme Corp." />
+            </div>
+          </div>
+          <div class="field">
+            <label for="calc-notes">Notes</label>
+            <textarea id="calc-notes" class="textarea" placeholder="Job details, finishing, packaging..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="step-num">02</span>
+            <h2 class="section-title" data-i18n="calc.sec2">Material, Nesting &amp; CAD</h2>
+          </div>
+          <select id="calc-billing-mode" class="select" style="width:auto; padding:6px 10px; font-size:12.5px;">
+            <option value="area">Bill by used area (+waste)</option>
+            <option value="full_sheet">Bill by full sheet(s)</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="calc-material">Material</label>
+            <select id="calc-material" class="select"></select>
+          </div>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="calc-width">Piece Width (mm)</label>
+              <input id="calc-width" class="input input-mono" type="number" min="0" step="0.1" value="100" />
+            </div>
+            <div class="field">
+              <label for="calc-height">Piece Height (mm)</label>
+              <input id="calc-height" class="input input-mono" type="number" min="0" step="0.1" value="100" />
+            </div>
+            <div class="field">
+              <label for="calc-qty">Quantity</label>
+              <input id="calc-qty" class="input input-mono" type="number" min="1" step="1" value="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="utilization-box">
+          <div class="utilization-top">
+            <div>
+              <span class="utilization-label">Utilization: </span>
+              <span id="calc-util-text" class="utilization-value">4.2% sheet</span>
+            </div>
+            <span id="calc-waste-pill" class="waste-pill">Waste +10%</span>
+          </div>
+          <div class="utilization-bar-track">
+            <div id="calc-util-bar" class="utilization-bar-fill" style="width: 4.2%;"></div>
+          </div>
+          <div class="nesting-grid-info">
+            <span id="calc-nesting-text">Nesting: 15 pcs/sheet (5×3) · 1 sheet needed</span>
+            <span id="calc-kerf-text">Kerf 0.2mm · Margin 5mm</span>
+          </div>
+          <div id="calc-bed-warning" class="warning-banner hidden"></div>
+        </div>
+
+        <div class="cad-dropzone">
+          <div>
+            <strong style="font-size:13.5px;">CAD Analyzer (.SVG / .DXF)</strong>
+            <div style="font-size:12px; color:var(--text-muted);">Extract bounding box (mm), total cut path length, and estimated cut time automatically.</div>
+          </div>
+          <label for="cad-file-input" class="btn btn-outline btn-sm" style="cursor:pointer;">Analyze CAD File</label>
+          <input id="cad-file-input" type="file" accept=".svg,.dxf,image/svg+xml" class="hidden" />
+        </div>
+        <div id="cad-result-box" class="cad-result hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="step-num">03</span>
+            <h2 class="section-title" data-i18n="calc.sec3">Machine &amp; Times</h2>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="calc-machine">Machine Profile</label>
+            <select id="calc-machine" class="select"></select>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="calc-cut-min">Cut Time (min)</label>
+              <input id="calc-cut-min" class="input input-mono" type="number" min="0" step="0.1" value="5" />
+            </div>
+            <div class="field">
+              <label for="calc-engrave-min">Engrave Time (min)</label>
+              <input id="calc-engrave-min" class="input input-mono" type="number" min="0" step="0.1" value="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="step-num">04</span>
+            <h2 class="section-title" data-i18n="calc.sec4">Additional Costs</h2>
+          </div>
+          <button id="btn-add-extra" type="button" class="btn btn-outline btn-sm">+ Add Item</button>
+        </div>
+        <div id="extra-items-empty" class="empty-hint">No additional costs yet. Add design, packaging, shipping, etc.</div>
+        <div id="extra-items-list" class="extra-item-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="step-num">05</span>
+            <h2 class="section-title" data-i18n="calc.sec5">Margin, Fees &amp; Tax</h2>
+          </div>
+        </div>
+        <div class="margin-row">
+          <div>
+            <input id="calc-margin-slider" class="slider" type="range" min="0" max="200" step="1" value="30" />
+            <div class="slider-scale"><span>0%</span><span>50%</span><span>100%</span><span>150%</span><span>200%</span></div>
+          </div>
+          <div class="input-suffix-wrap">
+            <input id="calc-margin-input" class="input input-mono" type="number" min="0" step="1" value="30" />
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+
+        <div class="form-grid-3" style="margin-top:18px; align-items:end;">
+          <div class="field">
+            <label for="calc-setup-fee">Setup Fee</label>
+            <input id="calc-setup-fee" class="input input-mono" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div class="field">
+            <label for="calc-min-charge">Min Job Charge</label>
+            <input id="calc-min-charge" class="input input-mono" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div class="field">
+            <label for="calc-tax-rate">Tax / IVA (%)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input id="calc-tax-enabled" type="checkbox" style="width:18px; height:18px; accent-color:var(--accent);" title="Enable Tax/IVA" />
+              <input id="calc-tax-rate" class="input input-mono" type="number" min="0" step="0.1" value="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="summary-sticky">
+      <div class="card summary-card card-accent-corners">
+        <div class="summary-top-bar">
+          <span>Summary / Quote</span>
+          <span id="summary-currency-code"><%= settings ? settings.currency_code : 'USD' %></span>
+        </div>
+        <div class="summary-hero">
+          <div>
+            <div class="summary-hero-label">Total</div>
+            <div id="sum-total" class="summary-total">$4.81</div>
+          </div>
+          <div>
+            <div class="summary-hero-label" style="text-align:right;">Per Unit</div>
+            <div id="sum-unit" class="summary-unit">$4.81</div>
+          </div>
+        </div>
+        <div class="summary-breakdown">
+          <div class="breakdown-row"><span>Material</span><span id="sum-material" class="val">$0.83</span></div>
+          <div class="breakdown-row"><span>Cutting</span><span id="sum-cut" class="val">$2.08</span></div>
+          <div class="breakdown-row"><span>Engraving</span><span id="sum-engrave" class="val">$0.00</span></div>
+          <div class="breakdown-row"><span>Electricity</span><span id="sum-electricity" class="val">$0.13</span></div>
+          <div class="breakdown-row"><span>Labor</span><span id="sum-labor" class="val">$0.67</span></div>
+          <div id="row-depreciation" class="breakdown-row hidden"><span>Tube / Depreciation</span><span id="sum-depreciation" class="val">$0.00</span></div>
+          <div id="row-setup" class="breakdown-row hidden"><span>Setup Fee</span><span id="sum-setup" class="val">$0.00</span></div>
+          <div class="breakdown-row"><span>Additional</span><span id="sum-additional" class="val">$0.00</span></div>
+          <hr class="breakdown-divider" />
+          <div class="breakdown-row subtotal"><span>Subtotal</span><span id="sum-subtotal" class="val">$3.70</span></div>
+          <div class="breakdown-row profit"><span id="sum-profit-label">Profit (30%)</span><span id="sum-profit" class="val">$1.11</span></div>
+          <div id="row-min-adj" class="breakdown-row hidden"><span>Min Charge Adj.</span><span id="sum-min-adj" class="val">$0.00</span></div>
+          <div id="row-tax" class="breakdown-row hidden"><span id="sum-tax-label">Tax (0%)</span><span id="sum-tax" class="val">$0.00</span></div>
+        </div>
+        <div class="summary-actions">
+          <button id="btn-save-quote" type="button" class="btn btn-primary" data-i18n="calc.save">Save Quote</button>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <button id="btn-save-print" type="button" class="btn btn-outline btn-sm" data-i18n="calc.savePrint">Save &amp; Print</button>
+            <button id="btn-copy-summary" type="button" class="btn btn-outline btn-sm" data-i18n="calc.copyWa">Copy Summary</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card time-card">
+        <div>
+          <div class="time-label" data-i18n="calc.totalTime">Total Time</div>
+          <div id="sum-hours" class="time-value">0.08 h</div>
+        </div>
+        <div id="sum-minutes" class="time-sub">= 5.0 min</div>
+      </div>
+
+      <div class="card" style="padding:16px 20px;">
+        <div class="time-label" style="margin-bottom:8px;" data-i18n="calc.priceBreaks">Bulk Price Breaks</div>
+        <table class="tier-table">
+          <thead>
+            <tr><th>Qty</th><th>Disc.</th><th style="text-align:right;">Unit</th><th style="text-align:right;">Total</th></tr>
+          </thead>
+          <tbody id="tier-breaks-tbody"></tbody>
+        </table>
+      </div>
+    </aside>
+  </div>
+</section>

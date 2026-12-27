@@ -1,0 +1,9 @@
+<%- include('../partials/head', { title }) %>
+<body class="auth-page">
+  <main class="auth-card card-accent-corners" style="text-align:center;">
+    <div class="mono" style="font-size:12px; color:var(--accent); letter-spacing:0.12em;">ERROR <%= code || 500 %></div>
+    <h1 style="margin:8px 0 12px; font-size:24px;"><%= message || 'Something went wrong.' %></h1>
+    <a href="<%= backHref || '/' %>" class="btn btn-primary"><%= backLabel || 'Go Home' %></a>
+  </main>
+</body>
+</html>

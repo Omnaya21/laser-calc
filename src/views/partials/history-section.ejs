@@ -1,0 +1,60 @@
+<section id="view-history" class="hidden">
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb">// HISTORY / QUOTE LOG</div>
+      <h1 class="page-title" data-i18n="hist.title">History</h1>
+      <p class="page-subtitle">Manage quote pipeline statuses, revisions, share links, PDFs, job tickets, attachments, and exports.</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="/api/quotes/export/csv" class="btn btn-outline">Export CSV</a>
+      <button type="button" class="btn btn-primary btn-go-calc">+ New Quote</button>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="card kpi-card"><div class="kpi-label">Quotes</div><div id="kpi-count" class="kpi-value">0</div></div>
+    <div class="card kpi-card"><div class="kpi-label">Total Sum</div><div id="kpi-sum" class="kpi-value">$0.00</div></div>
+    <div class="card kpi-card"><div class="kpi-label">Average</div><div id="kpi-avg" class="kpi-value">$0.00</div></div>
+  </div>
+
+  <div id="status-filter-tabs" class="status-tabs">
+    <button type="button" class="status-tab active" data-status="all">All</button>
+    <button type="button" class="status-tab" data-status="draft">Draft</button>
+    <button type="button" class="status-tab" data-status="sent">Sent</button>
+    <button type="button" class="status-tab" data-status="approved">Approved</button>
+    <button type="button" class="status-tab" data-status="in_production">In Production</button>
+    <button type="button" class="status-tab" data-status="completed">Completed</button>
+    <button type="button" class="status-tab" data-status="rejected">Rejected</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input id="history-search" class="input" type="search" placeholder="Search by project, client, material, or machine..." />
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div id="history-empty" class="empty-state hidden">
+      <p>No quotes match your filter.</p>
+      <button type="button" class="btn btn-primary btn-go-calc">Create your first quote</button>
+    </div>
+    <div id="history-table-wrap" class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Client</th>
+            <th>Status</th>
+            <th>Material</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

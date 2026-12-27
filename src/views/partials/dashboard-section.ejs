@@ -1,0 +1,39 @@
+<section id="view-dashboard" class="hidden">
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb">// ANALYTICS / OVERVIEW</div>
+      <h1 class="page-title" data-i18n="dash.title">Workshop Dashboard</h1>
+      <p class="page-subtitle">Revenue, profit margins, machine hours booked, material profitability, and low-stock alerts.</p>
+    </div>
+    <button type="button" class="btn btn-primary btn-go-calc">+ New Quote</button>
+  </header>
+
+  <div class="kpi-grid-4">
+    <div class="card kpi-card"><div class="kpi-label">Total Revenue (Quoted)</div><div id="dash-revenue" class="kpi-value">$0.00</div></div>
+    <div class="card kpi-card"><div class="kpi-label">Estimated Profit</div><div id="dash-profit" class="kpi-value" style="color:var(--accent);">$0.00</div></div>
+    <div class="card kpi-card"><div class="kpi-label">Average Margin</div><div id="dash-margin" class="kpi-value">0.0%</div></div>
+    <div class="card kpi-card"><div class="kpi-label">Machine Hours</div><div id="dash-hours" class="kpi-value">0.0 h</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card">
+      <div class="section-header"><h2 class="section-title">Monthly Revenue &amp; Profit (Last 6 Months)</h2></div>
+      <svg id="dash-monthly-chart" class="svg-chart" viewBox="0 0 560 220" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="card">
+      <div class="section-header"><h2 class="section-title">Top Profitable Materials</h2></div>
+      <div id="dash-materials-chart" class="chart-bar-list"></div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card">
+      <div class="section-header"><h2 class="section-title">Quote Pipeline Breakdown</h2></div>
+      <div id="dash-status-list" class="chart-bar-list"></div>
+    </div>
+    <div class="card">
+      <div class="section-header"><h2 class="section-title">Low Stock Alerts</h2></div>
+      <div id="dash-low-stock"></div>
+    </div>
+  </div>
+</section>

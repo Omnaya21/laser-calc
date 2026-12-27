@@ -1,0 +1,36 @@
+{
+  "name": "laser-cut-calculator",
+  "version": "2.0.0",
+  "description": "Full-stack laser cutting & engraving job calculator with Express, PostgreSQL, RBAC teams, CRM, CAD analyzer, inventory, analytics, PDF export, and shareable quotes.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "devmode": "nodemon src/server.js",
+    "db:init": "node src/db/init.js",
+    "test:formulas": "node tests/calculator.test.js",
+    "test:cad": "node tests/cad-analyzer.test.js",
+    "test:integration": "node tests/api.integration.test.js",
+    "test": "node tests/calculator.test.js && node tests/cad-analyzer.test.js && node tests/api.integration.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^16.4.7",
+    "ejs": "^7.0.2",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.3.2",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "pdfkit": "^0.18.0",
+    "pg": "^8.13.1"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "ws": "^8.20.0"
+  }
+}

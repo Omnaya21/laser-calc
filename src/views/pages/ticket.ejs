@@ -1,0 +1,66 @@
+<%- include('../partials/head', { title }) %>
+<body class="print-page">
+  <div class="print-toolbar">
+    <a href="/#history" class="btn btn-outline btn-sm">← Back</a>
+    <button id="btn-print-trigger" type="button" class="btn btn-primary btn-sm">Print Job Ticket</button>
+  </div>
+
+  <article class="print-sheet">
+    <header class="print-header">
+      <div>
+        <div style="font-size:20px; font-weight:700;"><%= (business && business.business_name) || 'Laser Workshop' %></div>
+        <div class="mono" style="font-size:11px; color:var(--text-muted);">SHOP FLOOR · NO PRICING / INTERNAL USE</div>
+      </div>
+      <div class="print-meta">
+        <strong>JOB TICKET</strong>
+        <div>#<%= folio %> · v<%= ticket.revision_number %></div>
+        <div><%= String(ticket.status || '').toUpperCase().replace('_', ' ') %></div>
+      </div>
+    </header>
+
+    <section class="print-project-grid">
+      <div><div class="print-label">Project</div><div class="print-value-lg"><%= ticket.project_name %></div></div>
+      <div><div class="print-label">Client</div><div class="print-value-lg"><%= ticket.client_name || '—' %></div></div>
+    </section>
+
+    <section class="print-specs-box">
+      <div class="print-label">Production Specifications</div>
+      <div class="print-specs-grid">
+        <div><div class="print-label">Material</div><div class="print-spec-val"><%= ticket.material_name %> (<%= ticket.material_thickness_mm %>mm)</div></div>
+        <div><div class="print-label">Sheet Size</div><div class="print-spec-val"><%= ticket.material_sheet_width_mm %> × <%= ticket.material_sheet_height_mm %> mm</div></div>
+        <div><div class="print-label">Sheets Needed</div><div class="print-spec-val"><%= ticket.sheets_needed %> sheet(s) (<%= Number(ticket.utilization_percent).toFixed(1) %>%)</div></div>
+        <div><div class="print-label">Piece Size</div><div class="print-spec-val"><%= ticket.piece_width_mm %> × <%= ticket.piece_height_mm %> mm</div></div>
+        <div><div class="print-label">Quantity</div><div class="print-spec-val"><%= ticket.quantity %> pcs (<%= ticket.pieces_per_sheet %>/sheet)</div></div>
+        <div><div class="print-label">Machine</div><div class="print-spec-val"><%= ticket.machine_name %></div></div>
+        <div><div class="print-label">Cut Time</div><div class="print-spec-val"><%= Number(ticket.cut_minutes).toFixed(1) %> min</div></div>
+        <div><div class="print-label">Engrave Time</div><div class="print-spec-val"><%= Number(ticket.engrave_minutes).toFixed(1) %> min</div></div>
+        <div><div class="print-label">Total Time</div><div class="print-spec-val"><%= Number(ticket.total_minutes).toFixed(1) %> min (<%= Number(ticket.total_hours).toFixed(2) %> h)</div></div>
+      </div>
+    </section>
+
+    <% if (ticket.cad_filename) { %>
+      <div class="mono" style="font-size:12px; margin-bottom:14px;">CAD File: <%= ticket.cad_filename %> · Path: <%= ticket.cad_path_length_mm %> mm · Kerf: <%= ticket.kerf_mm %> mm</div>
+    <% } %>
+
+    <% if (ticket.notes) { %>
+      <section class="print-notes"><div class="print-label">Operator Notes</div><%= ticket.notes %></section>
+    <% } %>
+
+    <% if (attachments && attachments.length > 0) { %>
+      <section style="margin-top:18px;">
+        <div class="print-label">Attached Reference Files</div>
+        <% attachments.forEach((a) => { %>
+          <div class="mono" style="font-size:12.5px; padding:4px 0;">• <%= a.filename %></div>
+        <% }); %>
+      </section>
+    <% } %>
+
+    <section style="margin-top:26px; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <div style="border-top:1px solid var(--border-strong); padding-top:8px;" class="mono"><small>Operator Signature</small></div>
+      <div style="border-top:1px solid var(--border-strong); padding-top:8px;" class="mono"><small>QC Checked / Completed</small></div>
+    </section>
+  </article>
+
+  <script src="/js/print-actions.js"></script>
+</body>
+</html>

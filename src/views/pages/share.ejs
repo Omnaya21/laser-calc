@@ -1,0 +1,72 @@
+<%- include('../partials/head', { title }) %>
+<body class="print-page">
+  <div class="print-toolbar">
+    <span class="mono" style="font-size:12px; color:var(--text-muted);">PUBLIC READ-ONLY QUOTE</span>
+    <button id="btn-print-trigger" type="button" class="btn btn-outline btn-sm">Print / Save PDF</button>
+  </div>
+
+  <% const sym = quote.currency_symbol || '$'; %>
+  <article class="print-sheet">
+    <header class="print-header">
+      <div class="print-brand">
+        <% if (business && business.logo_data_url) { %>
+          <img src="<%= business.logo_data_url %>" alt="Logo" class="print-logo" />
+        <% } %>
+        <div>
+          <div style="font-size:20px; font-weight:700;"><%= (business && business.business_name) || 'Laser Workshop' %></div>
+          <div class="mono" style="font-size:11px; color:var(--text-muted);">LASER CUTTING &amp; ENGRAVING</div>
+        </div>
+      </div>
+      <div class="print-meta">
+        <strong>QUOTE</strong>
+        <div>FOLIO #<%= folio %> · v<%= quote.revision_number %></div>
+        <div><span class="status-badge-pill <%= quote.status %>"><%= String(quote.status || '').replace('_', ' ') %></span></div>
+      </div>
+    </header>
+
+    <section class="print-project-grid">
+      <div><div class="print-label">Project</div><div class="print-value-lg"><%= quote.project_name %></div></div>
+      <div><div class="print-label">Prepared For</div><div class="print-value-lg"><%= quote.client_name || '—' %></div></div>
+    </section>
+
+    <section class="print-specs-box">
+      <div class="print-label">Specifications</div>
+      <div class="print-specs-grid">
+        <div><div class="print-label">Material</div><div class="print-spec-val"><%= quote.material_name %></div></div>
+        <div><div class="print-label">Dimensions</div><div class="print-spec-val"><%= quote.piece_width_mm %> × <%= quote.piece_height_mm %> mm</div></div>
+        <div><div class="print-label">Quantity</div><div class="print-spec-val"><%= quote.quantity %></div></div>
+      </div>
+    </section>
+
+    <div class="print-total-banner">
+      <div>
+        <div class="print-label" style="color:#a1a1aa;">Total <%= quote.currency_code %> <%= quote.tax_enabled ? `(incl. ${quote.tax_rate_percent}% tax)` : '' %></div>
+        <div class="amount"><%= formatMoney(quote.total, sym) %></div>
+      </div>
+      <div style="text-align:right;">
+        <div class="print-label" style="color:#a1a1aa;">Per Unit</div>
+        <div class="mono" style="font-size:20px;"><%= formatMoney(quote.unit_price, sym) %></div>
+      </div>
+    </div>
+
+    <% if (quote.notes) { %>
+      <section class="print-notes"><div class="print-label">Notes</div><%= quote.notes %></section>
+    <% } %>
+
+    <section id="approve-box" style="margin-top:24px; padding:18px; border:1px solid var(--border); background:var(--bg-subtle);" data-token="<%= token %>">
+      <% if (alreadyApproved) { %>
+        <div class="cad-result" style="margin-top:0;">Approved<%= quote.approved_by_name ? ` by ${quote.approved_by_name}` : '' %>. Thank you!</div>
+      <% } else { %>
+        <div class="print-label" style="margin-bottom:8px;">Approve This Quote</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input id="approver-name" class="input" type="text" placeholder="Your full name" style="flex:1; min-width:200px;" value="<%= quote.client_name || '' %>" />
+          <button id="btn-approve-quote" type="button" class="btn btn-primary">Approve Quote</button>
+        </div>
+      <% } %>
+    </section>
+  </article>
+
+  <script src="/js/print-actions.js"></script>
+  <script src="/js/share.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!-- Material Modal -->
+<div id="material-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div><h3 id="material-modal-title" class="modal-title">New Material</h3><p class="modal-subtitle">Sheet specs, price, waste, and stock count.</p></div>
+      <button type="button" class="btn-icon" data-close-modal="material-modal">×</button>
+    </div>
+    <form id="material-form">
+      <div class="modal-body form-grid">
+        <div class="field"><label for="mat-name">Name</label><input id="mat-name" class="input" type="text" required /></div>
+        <div class="form-grid-2">
+          <div class="field"><label for="mat-price">Sheet Price</label><input id="mat-price" class="input input-mono" type="number" min="0" step="0.01" required /></div>
+          <div class="field"><label for="mat-thickness">Thickness (mm)</label><input id="mat-thickness" class="input input-mono" type="number" min="0" step="0.1" required /></div>
+          <div class="field"><label for="mat-width">Sheet Width (mm)</label><input id="mat-width" class="input input-mono" type="number" min="1" step="1" required /></div>
+          <div class="field"><label for="mat-height">Sheet Height (mm)</label><input id="mat-height" class="input input-mono" type="number" min="1" step="1" required /></div>
+          <div class="field"><label for="mat-waste">Waste Factor (0.10 = 10%)</label><input id="mat-waste" class="input input-mono" type="number" min="0" step="0.01" required /></div>
+          <div class="field"><label for="mat-stock">Stock Sheets</label><input id="mat-stock" class="input input-mono" type="number" min="0" step="0.5" value="20" required /></div>
+        </div>
+        <div class="field"><label for="mat-low-stock">Low Stock Alert Threshold</label><input id="mat-low-stock" class="input input-mono" type="number" min="0" step="0.5" value="5" required /></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="material-modal">Cancel</button>
+        <button id="material-submit-btn" type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Machine Modal -->
+<div id="machine-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div><h3 id="machine-modal-title" class="modal-title">New Machine</h3><p class="modal-subtitle">Laser specs, hourly rates, and tube lifespan depreciation.</p></div>
+      <button type="button" class="btn-icon" data-close-modal="machine-modal">×</button>
+    </div>
+    <form id="machine-form">
+      <div class="modal-body form-grid">
+        <div class="field"><label for="mc-name">Machine Name</label><input id="mc-name" class="input" type="text" placeholder="100W CO2 Laser" required /></div>
+        <div class="form-grid-2">
+          <div class="field"><label for="mc-type">Laser Type</label><input id="mc-type" class="input" type="text" value="CO2" /></div>
+          <div class="field"><label for="mc-watts">Power (Watts)</label><input id="mc-watts" class="input input-mono" type="number" min="0" value="60" /></div>
+          <div class="field"><label for="mc-bed-w">Bed Width (mm)</label><input id="mc-bed-w" class="input input-mono" type="number" min="1" value="600" required /></div>
+          <div class="field"><label for="mc-bed-h">Bed Height (mm)</label><input id="mc-bed-h" class="input input-mono" type="number" min="1" value="400" required /></div>
+          <div class="field"><label for="mc-cut-rate">Cut Rate (/h)</label><input id="mc-cut-rate" class="input input-mono" type="number" min="0" step="0.01" value="25" required /></div>
+          <div class="field"><label for="mc-eng-rate">Engrave Rate (/h)</label><input id="mc-eng-rate" class="input input-mono" type="number" min="0" step="0.01" value="30" required /></div>
+          <div class="field"><label for="mc-elec-rate">Electricity (/h)</label><input id="mc-elec-rate" class="input input-mono" type="number" min="0" step="0.01" value="1.5" /></div>
+          <div class="field"><label for="mc-speed">Default Cut Speed (mm/min)</label><input id="mc-speed" class="input input-mono" type="number" min="1" value="600" required /></div>
+          <div class="field"><label for="mc-tube-cost">Tube / Source Cost</label><input id="mc-tube-cost" class="input input-mono" type="number" min="0" step="1" value="400" /></div>
+          <div class="field"><label for="mc-tube-life">Lifespan (hours)</label><input id="mc-tube-life" class="input input-mono" type="number" min="0" step="1" value="2000" /></div>
+        </div>
+        <label class="toggle-row"><input id="mc-default" type="checkbox" /><span>Set as default machine</span></label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="machine-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Machine</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Client Modal -->
+<div id="client-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div><h3 id="client-modal-title" class="modal-title">New Client</h3><p class="modal-subtitle">Contact details and tax ID for quoting.</p></div>
+      <button type="button" class="btn-icon" data-close-modal="client-modal">×</button>
+    </div>
+    <form id="client-form">
+      <div class="modal-body form-grid">
+        <div class="field"><label for="cli-name">Name</label><input id="cli-name" class="input" type="text" required /></div>
+        <div class="form-grid-2">
+          <div class="field"><label for="cli-email">Email</label><input id="cli-email" class="input" type="email" /></div>
+          <div class="field"><label for="cli-phone">Phone</label><input id="cli-phone" class="input" type="text" /></div>
+        </div>
+        <div class="field"><label for="cli-tax-id">Tax ID / RFC / VAT</label><input id="cli-tax-id" class="input input-mono" type="text" /></div>
+        <div class="field"><label for="cli-notes">Notes</label><textarea id="cli-notes" class="textarea"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="client-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Client</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Team Member Modal -->
+<div id="member-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-box modal-sm">
+    <div class="modal-header">
+      <div><h3 class="modal-title">Add Team Member</h3><p class="modal-subtitle">Operators can quote; Admins can edit rates and delete.</p></div>
+      <button type="button" class="btn-icon" data-close-modal="member-modal">×</button>
+    </div>
+    <form id="member-form">
+      <div class="modal-body form-grid">
+        <div class="field"><label for="mem-name">Name</label><input id="mem-name" class="input" type="text" required /></div>
+        <div class="field"><label for="mem-email">Email</label><input id="mem-email" class="input" type="email" required /></div>
+        <div class="field"><label for="mem-pass">Temporary Password</label><input id="mem-pass" class="input" type="password" minlength="8" required /></div>
+        <div class="field">
+          <label for="mem-role">Role</label>
+          <select id="mem-role" class="select">
+            <option value="operator">Operator (Quotes only)</option>
+            <option value="admin">Admin (Full access)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="member-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create User</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Attachments Modal -->
+<div id="attachments-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div><h3 class="modal-title">Quote Attachments</h3><p id="attachments-subtitle" class="modal-subtitle">Reference images, SVG/DXF files, or PDFs (max ~2MB each).</p></div>
+      <button type="button" class="btn-icon" data-close-modal="attachments-modal">×</button>
+    </div>
+    <div class="modal-body form-grid">
+      <div style="display:flex; justify-content:flex-end;">
+        <label for="attachment-file-input" class="btn btn-primary btn-sm" style="cursor:pointer;">+ Upload File</label>
+        <input id="attachment-file-input" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.dxf,.pdf" class="hidden" />
+      </div>
+      <div id="attachments-list" class="attachment-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-modal="attachments-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Link Modal -->
+<div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-box modal-sm">
+    <div class="modal-header">
+      <div><h3 class="modal-title">Shareable Quote Link</h3><p class="modal-subtitle">Clients can view and approve without logging in.</p></div>
+      <button type="button" class="btn-icon" data-close-modal="share-modal">×</button>
+    </div>
+    <div class="modal-body form-grid">
+      <div class="field"><label for="share-url-input">Public Link (valid 15 days)</label><input id="share-url-input" class="input input-mono" type="text" readonly /></div>
+      <button id="btn-copy-share-url" type="button" class="btn btn-primary">Copy Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- Keyboard Shortcuts Modal -->
+<div id="shortcuts-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-box modal-sm">
+    <div class="modal-header">
+      <div><h3 class="modal-title">Keyboard Shortcuts</h3></div>
+      <button type="button" class="btn-icon" data-close-modal="shortcuts-modal">×</button>
+    </div>
+    <div class="modal-body mono" style="font-size:13px; display:flex; flex-direction:column; gap:8px;">
+      <div><strong>Ctrl + S</strong> — Save current quote</div>
+      <div><strong>1 – 7</strong> — Switch views (when not typing)</div>
+      <div><strong>?</strong> — Open shortcuts help</div>
+      <div><strong>Esc</strong> — Close open modal</div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div id="confirm-modal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true">
+  <div class="modal-box modal-sm">
+    <div class="modal-header">
+      <div><h3 id="confirm-modal-title" class="modal-title">Confirm</h3><p id="confirm-modal-desc" class="modal-subtitle"></p></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-modal="confirm-modal">Cancel</button>
+      <button id="confirm-modal-ok" type="button" class="btn btn-primary">Delete</button>
+    </div>
+  </div>
+</div>

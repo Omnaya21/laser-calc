@@ -1,0 +1,21 @@
+<section id="view-machines" class="hidden">
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb">// EQUIPMENT / PROFILES</div>
+      <h1 class="page-title" data-i18n="machines.title">Machines</h1>
+      <p class="page-subtitle">Configure laser profiles with bed dimensions, hourly rates, tube depreciation, and default cut speeds.</p>
+    </div>
+    <button id="btn-new-machine" type="button" class="btn btn-primary admin-only">+ New Machine</button>
+  </header>
+
+  <div class="card table-card">
+    <div id="machines-table-wrap" class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Type / Power</th><th>Bed (mm)</th><th>Cut / Engrave</th><th>Depr./h</th><th>Speed</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="machines-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

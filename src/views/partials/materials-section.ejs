@@ -1,0 +1,22 @@
+<section id="view-materials" class="hidden">
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb">// MATERIALS / INVENTORY</div>
+      <h1 class="page-title" data-i18n="materials.title">Materials &amp; Stock</h1>
+      <p class="page-subtitle">Manage sheet dimensions, prices, waste factors, and live stock inventory.</p>
+    </div>
+    <button id="btn-new-material" type="button" class="btn btn-primary admin-only">+ New Material</button>
+  </header>
+
+  <div class="card table-card">
+    <div id="materials-empty" class="empty-state hidden"><p>No materials found.</p></div>
+    <div id="materials-table-wrap" class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Sheet Price</th><th>Sheet Size</th><th>Thickness</th><th>Waste</th><th>Stock Sheets</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="materials-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

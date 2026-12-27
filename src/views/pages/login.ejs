@@ -1,0 +1,77 @@
+<%- include('../partials/head', { title }) %>
+<body class="auth-page">
+  <main class="auth-card card-accent-corners">
+    <div class="auth-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">LASER Calculator</div>
+        <div class="brand-sub">Cost Engine V2.0</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" data-mode="login">Sign In</button>
+      <button type="button" class="auth-tab" data-mode="register">Create Account</button>
+    </div>
+
+    <div id="auth-error" class="alert-error hidden" role="alert"></div>
+    <div id="auth-success" class="cad-result hidden" style="margin-bottom:16px;" role="status"></div>
+
+    <form id="login-form" class="form-grid" novalidate>
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" class="input" type="email" autocomplete="email" placeholder="you@workshop.com" required />
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" class="input" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+      </div>
+      <button id="login-submit" class="btn btn-primary" type="submit">Sign In</button>
+      <div class="auth-links">
+        <button id="btn-show-forgot" type="button">Forgot password?</button>
+      </div>
+    </form>
+
+    <form id="register-form" class="form-grid hidden" novalidate>
+      <div class="field">
+        <label for="register-workshop">Workshop Name</label>
+        <input id="register-workshop" class="input" type="text" placeholder="Apex Laser Studio" />
+      </div>
+      <div class="field">
+        <label for="register-name">Full Name</label>
+        <input id="register-name" class="input" type="text" autocomplete="name" placeholder="Alex Rivera" required />
+      </div>
+      <div class="field">
+        <label for="register-email">Email</label>
+        <input id="register-email" class="input" type="email" autocomplete="email" placeholder="alex@workshop.com" required />
+      </div>
+      <div class="field">
+        <label for="register-password">Password</label>
+        <input id="register-password" class="input" type="password" autocomplete="new-password" placeholder="At least 8 characters" required />
+      </div>
+      <button id="register-submit" class="btn btn-primary" type="submit">Create Account</button>
+    </form>
+
+    <form id="forgot-form" class="form-grid hidden" novalidate>
+      <div class="field">
+        <label for="forgot-email">Account Email</label>
+        <input id="forgot-email" class="input" type="email" placeholder="you@workshop.com" required />
+      </div>
+      <button id="forgot-submit" class="btn btn-primary" type="submit">Send Reset Link</button>
+      <div class="auth-links">
+        <button id="btn-back-login" type="button">← Back to Sign In</button>
+      </div>
+    </form>
+
+    <p class="auth-note">
+      New accounts create an isolated workshop seeded with 3 laser machine profiles, 9 materials with stock tracking, and default hourly rates.
+    </p>
+  </main>
+
+  <script src="/js/auth.js"></script>
+</body>
+</html>
