@@ -7,6 +7,7 @@ const UserModel = require('../models/userModel');
 const PasswordResetModel = require('../models/passwordResetModel');
 const SettingsModel = require('../models/settingsModel');
 const { getSafeBaseUrl } = require('../lib/url');
+const { loginAttemptLimiter } = require('../lib/loginAttemptLimiter');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -104,15 +105,42 @@ const AuthController = {
         return res.status(400).json({ error: 'Please enter both email and password.' });
       }
 
+      const attemptState = loginAttemptLimiter.check(email);
+      if (attemptState.locked) {
+        const minutes = Math.max(1, Math.ceil(attemptState.retryAfterSeconds / 60));
+        res.setHeader('Retry-After', String(attemptState.retryAfterSeconds));
+        return res.status(429).json({
+          error: `Too many failed login attempts. Account temporarily locked. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`,
+        });
+      }
+
       const userRow = await UserModel.findByEmailWithPassword(email);
       if (!userRow) {
+        const updated = loginAttemptLimiter.recordFailure(email);
+        if (updated.locked) {
+          const minutes = Math.max(1, Math.ceil(updated.retryAfterSeconds / 60));
+          res.setHeader('Retry-After', String(updated.retryAfterSeconds));
+          return res.status(429).json({
+            error: `Too many failed login attempts. Account temporarily locked. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`,
+          });
+        }
         return res.status(401).json({ error: 'Invalid email or password.' });
       }
 
       const valid = await bcrypt.compare(password, userRow.password_hash);
       if (!valid) {
+        const updated = loginAttemptLimiter.recordFailure(email);
+        if (updated.locked) {
+          const minutes = Math.max(1, Math.ceil(updated.retryAfterSeconds / 60));
+          res.setHeader('Retry-After', String(updated.retryAfterSeconds));
+          return res.status(429).json({
+            error: `Too many failed login attempts. Account temporarily locked. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`,
+          });
+        }
         return res.status(401).json({ error: 'Invalid email or password.' });
       }
+
+      loginAttemptLimiter.recordSuccess(email);
 
       return req.session.regenerate((regenErr) => {
         if (regenErr) return next(regenErr);
