@@ -6,6 +6,7 @@ const WorkshopModel = require('../models/workshopModel');
 const UserModel = require('../models/userModel');
 const PasswordResetModel = require('../models/passwordResetModel');
 const SettingsModel = require('../models/settingsModel');
+const { getSafeBaseUrl } = require('../lib/url');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -151,9 +152,9 @@ const AuthController = {
         const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
         await PasswordResetModel.create({ userId: user.id, tokenHash, expiresAt });
 
-        const baseUrl = process.env.APP_BASE_URL || `${req.protocol}://${req.get('host')}`;
+        const baseUrl = getSafeBaseUrl(req);
         const resetLink = `${baseUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
-        if (process.env.NODE_ENV !== 'production') {
+        if (process.env.NODE_ENV === 'development') {
           devResetUrl = resetLink;
           console.log(`[DEV Password Reset] ${user.email}: ${resetLink}`);
         }

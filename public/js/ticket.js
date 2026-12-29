@@ -1,7 +1,7 @@
 (function () {
   const root = document.getElementById('ticket-root');
   document.getElementById('btn-ticket-print').addEventListener('click', () => window.print());
-  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
   async function load() {
     const id = new URLSearchParams(window.location.search).get('id');

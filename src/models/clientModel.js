@@ -22,8 +22,9 @@ const ClientModel = {
     const params = [workshopId];
     let where = 'WHERE c.workshop_id = $1';
     if (search) {
-      params.push(`%${search}%`);
-      where += ' AND (c.name ILIKE $2 OR c.email ILIKE $2 OR c.phone ILIKE $2 OR c.tax_id ILIKE $2)';
+      const escapedSearch = search.replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escapedSearch}%`);
+      where += ` AND (c.name ILIKE $2 ESCAPE '\\' OR c.email ILIKE $2 ESCAPE '\\' OR c.phone ILIKE $2 ESCAPE '\\' OR c.tax_id ILIKE $2 ESCAPE '\\')`;
     }
     const res = await client.query(
       `SELECT c.*,

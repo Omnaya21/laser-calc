@@ -1149,7 +1149,11 @@
     if (!file || file.size > 5 * 1024 * 1024) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (file.type === 'image/svg+xml') { state.logoDataUrl = String(reader.result); renderLogoPreview(); return; }
+      if (file.type === 'image/svg+xml') {
+        showToast('Please upload a PNG, JPG, or WebP logo image.', 'error');
+        e.target.value = '';
+        return;
+      }
       const img = new Image();
       img.onload = () => {
         const ratio = Math.min(1, 400 / img.width, 200 / img.height);

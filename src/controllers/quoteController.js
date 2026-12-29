@@ -9,9 +9,10 @@ const AttachmentModel = require('../models/attachmentModel');
 const { calculateQuote } = require('../lib/calculator');
 const { QUOTE_STATUSES } = require('../db/defaults');
 const { renderQuotePdf } = require('../lib/pdf');
+const { getSafeBaseUrl } = require('../lib/url');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ALLOWED_ATTACHMENT_RE = /^data:(image\/(png|jpeg|jpg|webp|svg\+xml)|application\/pdf|application\/octet-stream|text\/plain|image\/vnd\.dxf);base64,/;
+const ALLOWED_ATTACHMENT_RE = /^data:(image\/(png|jpeg|jpg|webp)|application\/pdf|application\/octet-stream|text\/plain|image\/vnd\.dxf);base64,/;
 
 function escapeCsvCell(value) {
   let str = String(value ?? '');
@@ -177,15 +178,21 @@ const QuoteController = {
       const taxEnabled =
         req.body.tax_enabled !== undefined ? Boolean(req.body.tax_enabled) : Boolean(settings.tax_enabled_default);
       const taxRatePercent =
-        req.body.tax_rate_percent !== undefined ? Math.max(0, Number(req.body.tax_rate_percent)) : Number(settings.tax_rate_percent || 0);
+        req.body.tax_rate_percent !== undefined ? Number(req.body.tax_rate_percent) : Number(settings.tax_rate_percent || 0);
       const setupFee =
-        req.body.setup_fee !== undefined ? Math.max(0, Number(req.body.setup_fee)) : Number(settings.setup_fee || 0);
+        req.body.setup_fee !== undefined ? Number(req.body.setup_fee) : Number(settings.setup_fee || 0);
       const minimumJobCharge =
-        req.body.minimum_job_charge !== undefined ? Math.max(0, Number(req.body.minimum_job_charge)) : Number(settings.minimum_job_charge || 0);
+        req.body.minimum_job_charge !== undefined ? Number(req.body.minimum_job_charge) : Number(settings.minimum_job_charge || 0);
       const kerfMm =
-        req.body.kerf_mm !== undefined ? Math.max(0, Number(req.body.kerf_mm)) : Number(settings.kerf_mm ?? 0.2);
+        req.body.kerf_mm !== undefined ? Number(req.body.kerf_mm) : Number(settings.kerf_mm ?? 0.2);
       const sheetMarginMm =
-        req.body.sheet_margin_mm !== undefined ? Math.max(0, Number(req.body.sheet_margin_mm)) : Number(settings.sheet_margin_mm ?? 5);
+        req.body.sheet_margin_mm !== undefined ? Number(req.body.sheet_margin_mm) : Number(settings.sheet_margin_mm ?? 5);
+
+      if (!Number.isFinite(taxRatePercent) || taxRatePercent < 0) return res.status(400).json({ error: 'Tax rate must be 0 or greater.' });
+      if (!Number.isFinite(setupFee) || setupFee < 0) return res.status(400).json({ error: 'Setup fee must be 0 or greater.' });
+      if (!Number.isFinite(minimumJobCharge) || minimumJobCharge < 0) return res.status(400).json({ error: 'Minimum job charge must be 0 or greater.' });
+      if (!Number.isFinite(kerfMm) || kerfMm < 0) return res.status(400).json({ error: 'Kerf (mm) must be 0 or greater.' });
+      if (!Number.isFinite(sheetMarginMm) || sheetMarginMm < 0) return res.status(400).json({ error: 'Sheet margin (mm) must be 0 or greater.' });
 
       const rawItems = Array.isArray(req.body.additional_items) ? req.body.additional_items : [];
       const additionalItems = rawItems
@@ -308,14 +315,18 @@ const QuoteController = {
       if (!UUID_RE.test(req.params.id)) {
         return res.status(400).json({ error: 'Invalid quote ID.' });
       }
-      const daysValid = Math.min(90, Math.max(1, Number(req.body.days_valid || 15)));
+      const rawDays = req.body.days_valid === undefined || req.body.days_valid === '' ? 15 : Number(req.body.days_valid);
+      if (!Number.isFinite(rawDays)) {
+        return res.status(400).json({ error: 'days_valid must be a valid number.' });
+      }
+      const daysValid = Math.min(90, Math.max(1, rawDays));
       const token = crypto.randomBytes(24).toString('hex');
       const expiresAt = new Date(Date.now() + daysValid * 24 * 60 * 60 * 1000);
 
       const quote = await QuoteModel.setShareToken(req.params.id, req.workshopId, token, expiresAt);
       if (!quote) return res.status(404).json({ error: 'Quote not found.' });
 
-      const baseUrl = process.env.APP_BASE_URL || `${req.protocol}://${req.get('host')}`;
+      const baseUrl = getSafeBaseUrl(req);
       return res.json({
         share_url: `${baseUrl}/share?token=${encodeURIComponent(token)}`,
         expires_at: expiresAt.toISOString(),
@@ -338,7 +349,7 @@ const QuoteController = {
       const dataUrl = String(req.body.data_url || '');
       const mimeMatch = dataUrl.match(/^data:([^;]+);base64,/);
       if (!mimeMatch || !ALLOWED_ATTACHMENT_RE.test(dataUrl)) {
-        return res.status(400).json({ error: 'Unsupported attachment type. Use PNG, JPG, WebP, SVG, DXF, or PDF.' });
+        return res.status(400).json({ error: 'Unsupported attachment type. Use PNG, JPG, WebP, DXF, TXT, or PDF.' });
       }
       if (dataUrl.length > 3 * 1024 * 1024) {
         return res.status(400).json({ error: 'Attachment is too large (max ~2MB).' });

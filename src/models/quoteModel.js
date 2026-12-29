@@ -85,8 +85,10 @@ const QuoteModel = {
     let where = 'WHERE workshop_id = $1';
 
     if (search) {
-      params.push(`%${search}%`);
-      where += ` AND (project_name ILIKE $${params.length} OR client_name ILIKE $${params.length} OR material_name ILIKE $${params.length} OR machine_name ILIKE $${params.length})`;
+      const escapedSearch = search.replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escapedSearch}%`);
+      const p = `$${params.length}`;
+      where += ` AND (project_name ILIKE ${p} ESCAPE '\\' OR client_name ILIKE ${p} ESCAPE '\\' OR material_name ILIKE ${p} ESCAPE '\\' OR machine_name ILIKE ${p} ESCAPE '\\')`;
     }
     if (status && status !== 'all' && QUOTE_STATUSES.includes(status)) {
       params.push(status);

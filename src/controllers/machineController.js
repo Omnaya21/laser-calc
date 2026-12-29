@@ -6,25 +6,42 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 function validateMachine(body) {
   const name = String(body.name || '').trim();
   const laser_type = String(body.laser_type || 'CO2').trim().slice(0, 60);
-  const power_watts = Math.max(0, Math.floor(Number(body.power_watts || 0)));
+  const power_watts_raw = Number(body.power_watts || 0);
   const bed_width_mm = Number(body.bed_width_mm);
   const bed_height_mm = Number(body.bed_height_mm);
   const cut_hourly_rate = Number(body.cut_hourly_rate);
   const engrave_hourly_rate = Number(body.engrave_hourly_rate);
   const electricity_hourly_rate = Number(body.electricity_hourly_rate || 0);
-  const tube_cost = Math.max(0, Number(body.tube_cost || 0));
-  const tube_lifespan_hours = Math.max(0, Number(body.tube_lifespan_hours || 0));
-  const explicitDep = body.depreciation_hourly_rate;
-  const depreciation_hourly_rate =
-    explicitDep !== undefined && explicitDep !== ''
-      ? Math.max(0, Number(explicitDep))
-      : tube_lifespan_hours > 0
-      ? Number((tube_cost / tube_lifespan_hours).toFixed(4))
-      : 0;
-  const default_cut_speed_mm_min = Number(body.default_cut_speed_mm_min || 600);
-  const is_default = Boolean(body.is_default);
+  const tube_cost_raw = Number(body.tube_cost || 0);
+  const tube_lifespan_raw = Number(body.tube_lifespan_hours || 0);
 
   if (!name) return { error: 'Machine name is required.' };
+  if (!Number.isFinite(power_watts_raw) || power_watts_raw < 0) {
+    return { error: 'Power (watts) must be 0 or greater.' };
+  }
+  if (!Number.isFinite(tube_cost_raw) || tube_cost_raw < 0) {
+    return { error: 'Tube cost must be 0 or greater.' };
+  }
+  if (!Number.isFinite(tube_lifespan_raw) || tube_lifespan_raw < 0) {
+    return { error: 'Tube lifespan hours must be 0 or greater.' };
+  }
+  const power_watts = Math.floor(power_watts_raw);
+  const tube_cost = tube_cost_raw;
+  const tube_lifespan_hours = tube_lifespan_raw;
+
+  const explicitDep = body.depreciation_hourly_rate;
+  let depreciation_hourly_rate = 0;
+  if (explicitDep !== undefined && explicitDep !== '') {
+    const depNum = Number(explicitDep);
+    if (!Number.isFinite(depNum) || depNum < 0) {
+      return { error: 'Depreciation hourly rate must be 0 or greater.' };
+    }
+    depreciation_hourly_rate = depNum;
+  } else if (tube_lifespan_hours > 0) {
+    depreciation_hourly_rate = Number((tube_cost / tube_lifespan_hours).toFixed(4));
+  }
+  const default_cut_speed_mm_min = Number(body.default_cut_speed_mm_min || 600);
+  const is_default = Boolean(body.is_default);
   if (!Number.isFinite(bed_width_mm) || bed_width_mm <= 0) {
     return { error: 'Bed width must be greater than 0.' };
   }

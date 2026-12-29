@@ -24,6 +24,10 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
 
+if (isProduction && !process.env.SESSION_SECRET) {
+  throw new Error('SESSION_SECRET environment variable must be set in production.');
+}
+
 if (isProduction) {
   app.set('trust proxy', 1);
 }
@@ -68,6 +72,33 @@ app.use(
     },
   })
 );
+
+// Defense-in-depth CSRF protection for state-changing API requests
+const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+app.use('/api', (req, res, next) => {
+  if (!UNSAFE_METHODS.has(req.method)) return next();
+
+  if (req.headers['sec-fetch-site'] === 'cross-site') {
+    return res.status(403).json({ error: 'Cross-site request blocked.' });
+  }
+
+  const origin = req.headers.origin || req.headers.referer;
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host;
+      const expectedHost = process.env.APP_BASE_URL
+        ? new URL(process.env.APP_BASE_URL).host
+        : req.get('host');
+      if (originHost && expectedHost && originHost !== expectedHost) {
+        return res.status(403).json({ error: 'Cross-origin request blocked.' });
+      }
+    } catch (_err) {
+      return res.status(403).json({ error: 'Invalid request origin.' });
+    }
+  }
+
+  return next();
+});
 
 // Health endpoint
 app.get('/api/health', async (_req, res) => {

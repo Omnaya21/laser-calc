@@ -31,8 +31,8 @@ const SettingsController = {
       let logoDataUrl = null;
       if (req.body.logo_data_url) {
         const rawLogo = String(req.body.logo_data_url);
-        if (!/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,/.test(rawLogo)) {
-          return res.status(400).json({ error: 'Logo must be a PNG, JPG, WebP, or SVG image.' });
+        if (!/^data:image\/(png|jpeg|jpg|webp);base64,/.test(rawLogo)) {
+          return res.status(400).json({ error: 'Logo must be a PNG, JPG, or WebP image.' });
         }
         if (rawLogo.length > 2 * 1024 * 1024) {
           return res.status(400).json({ error: 'Logo file is too large after compression.' });

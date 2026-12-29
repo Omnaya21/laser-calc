@@ -1,14 +1,19 @@
 const ClientModel = require('../models/clientModel');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function sanitizeClientBody(body) {
   const name = String(body.name || '').trim();
   if (!name) return { error: 'Client name is required.' };
+  const email = String(body.email || '').trim().slice(0, 255);
+  if (email && !EMAIL_RE.test(email)) {
+    return { error: 'Please enter a valid email address.' };
+  }
   return {
     data: {
       name: name.slice(0, 160),
-      email: String(body.email || '').trim().slice(0, 255),
+      email,
       phone: String(body.phone || '').trim().slice(0, 60),
       tax_id: String(body.tax_id || '').trim().slice(0, 80),
       notes: String(body.notes || '').trim().slice(0, 2000),
