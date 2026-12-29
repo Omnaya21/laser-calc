@@ -156,10 +156,19 @@ const AuthController = {
   },
 
   logout(req, res, next) {
-    if (!req.session) return res.json({ ok: true });
+    const cookieOpts = {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+    };
+    if (!req.session) {
+      res.clearCookie('laser_calc.sid', cookieOpts);
+      return res.json({ ok: true });
+    }
     return req.session.destroy((err) => {
       if (err) return next(err);
-      res.clearCookie('laser_calc.sid');
+      res.clearCookie('laser_calc.sid', cookieOpts);
       return res.json({ ok: true });
     });
   },

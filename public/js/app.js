@@ -157,7 +157,19 @@
 
   document.querySelectorAll('.btn-logout-trigger').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      try { await fetch('/api/auth/logout', { method: 'POST' }); } finally { window.location.href = '/login'; }
+      if (btn.disabled) return;
+      document.querySelectorAll('.btn-logout-trigger').forEach((b) => { b.disabled = true; });
+      try {
+        const res = await fetch('/api/auth/logout', { method: 'POST' });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || `Sign out failed (${res.status}).`);
+        }
+        window.location.href = '/login';
+      } catch (err) {
+        document.querySelectorAll('.btn-logout-trigger').forEach((b) => { b.disabled = false; });
+        showToast(err.message || 'Sign out failed. Please try again.', 'error');
+      }
     });
   });
 
