@@ -11,6 +11,7 @@ const { initDatabase } = require('./db/init');
 // MVC Route Modules
 const pageRoutes = require('./routes/pageRoutes');
 const authRoutes = require('./routes/authRoutes');
+const AuthController = require('./controllers/authController');
 const settingsRoutes = require('./routes/settingsRoutes');
 const materialRoutes = require('./routes/materialRoutes');
 const machineRoutes = require('./routes/machineRoutes');
@@ -112,6 +113,7 @@ app.get('/api/health', async (_req, res) => {
 
 // Public & Authenticated API routes
 app.use('/api/auth', authRoutes);
+app.post('/logout', AuthController.logout);
 app.use('/api/public/quotes', publicQuoteRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/materials', materialRoutes);
